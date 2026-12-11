@@ -122,11 +122,11 @@ src/test/java/<base-package>/
 
 - Documentation/editor-only: `./mvnw -q editorconfig:check` and `git diff --check`.
 - Other uncommitted changes: `make lint`.
-- During iteration: run the smallest relevant compile/test. Do not repeatedly run `make analyze` or `make security`.
+- During iteration: run the smallest relevant compile/test. Do not repeatedly run `make analyze` or `make security-scan`.
 - Before committing Java changes: `make format`.
 - Before a non-documentation commit: `make validate`.
 - Before pushing `src/main/java/**` or `src/test/java/**`: `make analyze`.
 - Before pushing `pom.xml`, `config/checkstyle/**`, or `config/pmd/**`: `make analyze`.
 - Before other non-documentation pushes: `make validate`.
-- Before pushing `pom.xml`: also run `make security`. If `NVD_API_KEY` is unavailable, report the gate as blocked.
+- Before pushing `pom.xml`: also run `make security-scan`. If `NVD_API_KEY` is unavailable, report the gate as blocked.
 - Commit plus push: run `make format` for Java, then the applicable push gate.

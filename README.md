@@ -10,21 +10,43 @@ List the available project commands:
 make help
 ```
 
+Run the test suites independently when needed:
+
+```shell
+make test
+make integration-test
+```
+
 ## Quality Checks
 
-Core project checks run both locally and in CI/CD:
+### Core Checks
+
+Run with `make validate` locally or in CI/CD. This runs:
 
 - **Spotless + google-java-format:** deterministic Java formatting.
 - **EditorConfig:** cross-platform file and editor conventions.
 - **Checkstyle:** organization and source-structure policy.
 - **PMD:** source-level correctness, concurrency, performance, and security checks.
-- **Error Prone + SpotBugs:** compiler-time and bytecode bug detection.
-- **Maven Enforcer:** Java/Maven requirements and dependency convergence.
+- **Error Prone:** compiler-time bug detection.
+- **Maven Enforcer:** runtime, dependency, plugin-version, repository, bytecode, and banned-artifact policies.
+- **Failsafe:** integration-test lifecycle.
+
+### Deep Analysis
+
+Run with `make analyze` to include the core checks plus:
+
+- **SpotBugs:** bytecode bug detection.
 - **JaCoCo:** test coverage reporting.
 
-Optional local check:
+### Dependency Maintenance
+
+Run these commands explicitly when dependency maintenance or additional security coverage is needed:
 
 - **OWASP Dependency-Check:** dependency vulnerability scanning (`NVD_API_KEY` required).
+  - `make security-scan` scans dependencies for known vulnerabilities.
+- **Versions Maven Plugin:** dependency and plugin version management.
+  - `make dependency-update-report` reports eligible stable updates, including majors that require approval.
+  - `make dependency-update` applies eligible stable non-major updates after the seven-day release age and runs the deep-analysis gate.
 
 ### Quality Rule References
 
@@ -33,8 +55,7 @@ Optional local check:
 
 ## CI/CD Security
 
-Platform-owned security controls are injected into CI/CD through GitLab Ultimate
-policies:
+Platform-owned security controls are injected into CI/CD through GitLab policies:
 
 - Dependency Scanning
 - CycloneDX SBOM
