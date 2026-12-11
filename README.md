@@ -17,6 +17,10 @@ make test
 make integration-test
 ```
 
+## Version Control
+
+This repository uses **trunk-based development**, with short-lived feature branches merged into `main`.
+
 ## Quality Checks
 
 ### Core Checks

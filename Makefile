@@ -9,7 +9,7 @@ MVNW := ./mvnw
 .PHONY: security-scan dependency-update-report dependency-update
 
 help: ## List available targets
-	@awk -F':.*## ' '/^[a-z-]+:.*## /{printf "%-12s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk -F':.*## ' '/^[a-z-]+:.*## / { printf "%-24s  %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 run: ## Start the Spring Boot application locally
 	$(MVNW) spring-boot:run
