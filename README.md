@@ -12,7 +12,7 @@ make help
 
 ## Quality Checks
 
-Project-owned checks run both locally and in CI/CD:
+Core project checks run both locally and in CI/CD:
 
 - **Spotless + google-java-format:** deterministic Java formatting.
 - **EditorConfig:** cross-platform file and editor conventions.
@@ -21,7 +21,10 @@ Project-owned checks run both locally and in CI/CD:
 - **Error Prone + SpotBugs:** compiler-time and bytecode bug detection.
 - **Maven Enforcer:** Java/Maven requirements and dependency convergence.
 - **JaCoCo:** test coverage reporting.
-- **OWASP Dependency-Check:** local dependency vulnerability scanning (`NVD_API_KEY` required).
+
+Optional local check:
+
+- **OWASP Dependency-Check:** dependency vulnerability scanning (`NVD_API_KEY` required).
 
 ### Quality Rule References
 
