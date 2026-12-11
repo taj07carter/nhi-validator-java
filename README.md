@@ -10,7 +10,9 @@ List the available project commands:
 make help
 ```
 
-## Quality
+## Quality Checks
+
+Project-owned checks run both locally and in CI/CD:
 
 - **Spotless + google-java-format:** deterministic Java formatting.
 - **EditorConfig:** cross-platform file and editor conventions.
@@ -19,8 +21,24 @@ make help
 - **Error Prone + SpotBugs:** compiler-time and bytecode bug detection.
 - **Maven Enforcer:** Java/Maven requirements and dependency convergence.
 - **JaCoCo:** test coverage reporting.
+- **OWASP Dependency-Check:** local dependency vulnerability scanning (`NVD_API_KEY` required).
 
 ### Quality Rule References
 
 - [Checkstyle documentation](https://checkstyle.org/checks.html) — [project rules](config/checkstyle/checkstyle.xml)
 - [PMD Java rules](https://docs.pmd-code.org/latest/pmd_rules_java.html) — [project ruleset](config/pmd/ruleset.xml)
+
+## CI/CD Security
+
+Platform-owned security controls are injected into CI/CD through GitLab Ultimate
+policies:
+
+- Dependency Scanning
+- CycloneDX SBOM
+- Container Scanning
+- SAST
+- Secret Detection
+- IaC Scanning
+- License Compliance and Dependency List
+- DAST
+- Fuzz Testing
