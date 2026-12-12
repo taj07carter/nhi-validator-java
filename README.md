@@ -7,13 +7,19 @@ A service for validating New Zealand National Health Index identifiers.
 Required tools:
 
 - Git client
-- Java (SDKMAN! recommended)
+- Java 25 (SDKMAN! recommended)
 - Make
 - Docker
 - Python 3.11+ (Spec Kit)
 - uv (Spec Kit)
 
 Maven uses `./mvnw`; PostgreSQL runs in Docker.
+
+## Supported Local Development Platforms
+
+- macOS
+- Linux
+- Windows with WSL2 (native Windows is not supported)
 
 ## Getting Started
 
