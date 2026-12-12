@@ -6,11 +6,11 @@ services:
       - db
     image: postgres:19.0-alpine3.25@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:?run make local-db-setup first}
-      POSTGRES_USER: ${POSTGRES_USER:?run make local-db-setup first}
+      POSTGRES_DB: ${POSTGRES_DB:?run make local-db-up first}
+      POSTGRES_USER: ${POSTGRES_USER:?run make local-db-up first}
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres-password
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:?run make local-db-setup first}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:?run make local-db-up first}:5432"
     secrets:
       - source: postgres-password
         target: postgres-password
@@ -37,8 +37,8 @@ services:
       DB_TYPE: postgres
       DB_HOST: postgres
       DB_PORT: "5432"
-      DB_USER: ${POSTGRES_USER:?run make local-db-setup first}
-      DB_NAME: ${POSTGRES_DB:?run make local-db-setup first}
+      DB_USER: ${POSTGRES_USER:?run make local-db-up first}
+      DB_NAME: ${POSTGRES_DB:?run make local-db-up first}
     command:
       - --transport
       - stdio
@@ -49,7 +49,7 @@ services:
     image: nhi-validator-java:local
     pull_policy: never
     ports:
-      - "127.0.0.1:${APP_PORT:?run make local-env-setup first}:8080"
+      - "127.0.0.1:${APP_PORT:?run make local-app-up first}:8080"
 
 volumes:
   postgres-data:

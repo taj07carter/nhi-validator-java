@@ -31,11 +31,11 @@ readonly mcp_service="postgres-mcp"
 cd "$project_root"
 
 # Keep MCP startup output on stderr; stdout is reserved for JSON-RPC messages.
-make --no-print-directory local-db-setup >&2
+make --no-print-directory _local-db-setup >&2
 
 readonly password_file=".secrets/postgres-password"
 if [[ ! -s "$password_file" ]]; then
-  echo "Postgres password file is missing; run make local-db-setup first." >&2
+  echo "Postgres password file is missing; run make local-db-up first." >&2
   exit 1
 fi
 
