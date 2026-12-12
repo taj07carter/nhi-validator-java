@@ -41,6 +41,11 @@
         <!-- Build validation -->
         <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
 
+        <!-- Container images -->
+        <container.image.name>${project.artifactId}:local</container.image.name>
+        <container.builder.image>paketobuildpacks/ubuntu-resolute-builder@sha256:95d7796cc9358e6bd57cea9e837ea5d0e710bdfd7fb83b8ef3eae639395e7971</container.builder.image>
+        <container.run.image>paketobuildpacks/ubuntu-resolute-run-tiny@sha256:8e4c4249273c40fa20d373fa74d75fb3108c67ed0f7ac1c8f2b8c4477ba614cf</container.run.image>
+
         <!-- Reporting -->
         <maven-site-plugin.version>3.22.0</maven-site-plugin.version>
 
@@ -55,7 +60,11 @@
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter</artifactId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
     </dependencies>
 
@@ -265,6 +274,16 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <image>
+                        <name>${container.image.name}</name>
+                        <builder>${container.builder.image}</builder>
+                        <runImage>${container.run.image}</runImage>
+                        <env>
+                            <BP_JVM_VERSION>${java.version}</BP_JVM_VERSION>
+                        </env>
+                    </image>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -287,6 +306,35 @@
     </build>
 
     <profiles>
+        <profile>
+            <id>release-image</id>
+            <properties>
+                <container.image.name>${project.artifactId}:${project.version}</container.image.name>
+            </properties>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-enforcer-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>enforce-release-image-version</id>
+                                <goals>
+                                    <goal>enforce</goal>
+                                </goals>
+                                <configuration>
+                                    <rules>
+                                        <requireReleaseVersion>
+                                            <message>Release images require a release project version.</message>
+                                        </requireReleaseVersion>
+                                    </rules>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
         <profile>
             <id>deep-analysis</id>
             <build>

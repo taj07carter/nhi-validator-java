@@ -1,9 +1,20 @@
 .DEFAULT_GOAL := help
 
 MVNW := ./mvnw
+COMPOSE := docker compose
 
-# Build and quality commands
-.PHONY: help run format lint test integration-test validate analyze
+# Application and local workflows
+.PHONY: help run
+.PHONY: local-db-up local-db-down
+.PHONY: local-app-up local-app-down
+.PHONY: local-stack-up local-stack-down
+
+# Image and quality commands
+.PHONY: local-image-build release-image-build
+.PHONY: format lint test integration-test validate analyze
+
+# Internal workflow helpers
+.PHONY: local-env-setup local-db-setup local-db-mcp-down local-app-wait
 
 # Dependency maintenance commands
 .PHONY: security-scan dependency-update-report dependency-update
@@ -11,8 +22,63 @@ MVNW := ./mvnw
 help: ## List available targets
 	@awk -F':.*## ' '/^[a-z-]+:.*## / { printf "%-24s  %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
-run: ## Start the Spring Boot application locally
+run: ## Run the application on the host
 	$(MVNW) spring-boot:run
+
+local-env-setup:
+	@if [ ! -f .env ]; then cp .env.example .env; fi
+
+local-db-setup: local-env-setup
+	@mkdir -p .secrets
+	@if [ ! -s .secrets/postgres-password ]; then \
+		umask 077; \
+		openssl rand -hex 32 > .secrets/postgres-password; \
+	fi
+	@chmod 600 .secrets/postgres-password
+
+local-db-up: local-db-setup ## Start Postgres
+	$(COMPOSE) --profile db up -d --wait postgres
+
+local-db-mcp-down:
+	@containers="$$( $(COMPOSE) --profile db --profile mcp ps -aq postgres-mcp)"; \
+		if [ -n "$$containers" ]; then docker rm -f $$containers >/dev/null; fi
+
+local-db-down: local-db-mcp-down ## Stop and remove Postgres and MCP
+	$(COMPOSE) --profile db rm -sf postgres
+
+local-app-up: local-env-setup local-image-build ## Build and start the application
+	$(COMPOSE) --profile app up -d app
+	$(MAKE) --no-print-directory local-app-wait
+
+local-app-down: ## Stop and remove the application
+	$(COMPOSE) --profile app rm -sf app
+
+local-app-wait: local-env-setup
+	@. ./.env; \
+		attempt=0; \
+		until curl --fail --silent \
+			"http://127.0.0.1:$${APP_PORT}/actuator/health/readiness" >/dev/null; do \
+			attempt=$$((attempt + 1)); \
+			if [ "$$attempt" -ge 60 ]; then \
+				echo "Application did not become ready within 60 seconds" >&2; \
+				$(COMPOSE) --profile app logs --tail 100 app; \
+				exit 1; \
+			fi; \
+			sleep 1; \
+		done
+
+local-stack-up: local-db-setup local-image-build ## Build and start the application and Postgres
+	$(COMPOSE) --profile app --profile db up -d --wait app postgres
+	$(MAKE) --no-print-directory local-app-wait
+
+local-stack-down: local-db-mcp-down ## Stop and remove the application, Postgres, and MCP
+	$(COMPOSE) --profile app --profile db down
+
+local-image-build: local-env-setup ## Build the local application OCI image
+	$(MVNW) -DskipTests spring-boot:build-image
+
+release-image-build: ## Build a versioned release OCI image
+	$(MVNW) -Prelease-image -DskipTests spring-boot:build-image
 
 format: ## Format Java source files
 	$(MVNW) spotless:apply

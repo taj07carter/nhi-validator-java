@@ -1,0 +1,59 @@
+name: nhi-validator
+
+services:
+  postgres:
+    profiles:
+      - db
+    image: postgres:19.0-alpine3.25@sha256:5ff02674c0b20dbb699e58729e56619dec69c9f3f691f303b629c0326f552c89
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?run make local-db-setup first}
+      POSTGRES_USER: ${POSTGRES_USER:?run make local-db-setup first}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres-password
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:?run make local-db-setup first}:5432"
+    secrets:
+      - source: postgres-password
+        target: postgres-password
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    shm_size: 128mb
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  postgres-mcp:
+    profiles:
+      - mcp
+    image: bytebase/dbhub:2.1.0@sha256:71e33fd6967072b63095e61e8b2108ce0cf80314cf5312374413081f8b760f9d
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_TYPE: postgres
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: ${POSTGRES_USER:?run make local-db-setup first}
+      DB_NAME: ${POSTGRES_DB:?run make local-db-setup first}
+    command:
+      - --transport
+      - stdio
+
+  app:
+    profiles:
+      - app
+    image: nhi-validator-java:local
+    pull_policy: never
+    ports:
+      - "127.0.0.1:${APP_PORT:?run make local-env-setup first}:8080"
+
+volumes:
+  postgres-data:
+
+secrets:
+  postgres-password:
+    file: .secrets/postgres-password
