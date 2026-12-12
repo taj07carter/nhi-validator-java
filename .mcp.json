@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "./scripts/postgres-mcp.sh"
+      ],
+      "tools": [
+        "*"
+      ]
+    }
+  }
+}

@@ -10,7 +10,40 @@ List the available project commands:
 make help
 ```
 
-Run the test suites independently when needed:
+## Development Workflows
+
+Run the application on the host without Docker:
+
+```shell
+make run
+```
+
+### Local Containers
+
+Container workflows:
+
+- `make local-db-up` / `make local-db-down`: Postgres only
+- `make local-app-up` / `make local-app-down`: application only
+- `make local-stack-up` / `make local-stack-down`: application and Postgres
+
+Container commands create `.env` from `.env.example` without overwriting it. Postgres credentials are in `.env` and `.secrets/postgres-password`.
+
+The PostgreSQL MCP server starts and connects to the local database.
+
+### Container Images
+
+Build images separately when needed:
+
+```shell
+make local-image-build
+make release-image-build
+```
+
+Local images use the `:local` tag. Release images use the Maven project version and reject `SNAPSHOT` versions.
+
+### Testing
+
+Run the test suites independently:
 
 ```shell
 make test
