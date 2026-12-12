@@ -1,6 +1,19 @@
-# NHI Validator Java
+# NHI Validator
 
-A Java service for validating New Zealand National Health Index identifiers.
+A service for validating New Zealand National Health Index identifiers.
+
+## Prerequisites
+
+Required tools:
+
+- Git client
+- Java (SDKMAN! recommended)
+- Make
+- Docker
+- Python 3.11+ (Spec Kit)
+- uv (Spec Kit)
+
+Maven uses `./mvnw`; PostgreSQL runs in Docker.
 
 ## Getting Started
 
@@ -26,9 +39,9 @@ Container workflows:
 - `make local-app-up` / `make local-app-down`: application only
 - `make local-stack-up` / `make local-stack-down`: application and Postgres
 
-Container commands create `.env` from `.env.example` without overwriting it. Postgres credentials are in `.env` and `.secrets/postgres-password`.
+Container commands copy `.env.example` to `.env` without overwriting it. PostgreSQL credentials are stored in `.env` and `.secrets/postgres-password`.
 
-The PostgreSQL MCP server starts and connects to the local database.
+The configured PostgreSQL MCP server starts on demand and connects through Compose.
 
 ### Container Images
 
@@ -50,9 +63,61 @@ make test
 make integration-test
 ```
 
-## Version Control
+## Development Practices
 
-This repository uses **trunk-based development**, with short-lived feature branches merged into `main`.
+### Version Control
+
+Use **trunk-based development**.
+
+### Spec-Driven Development
+
+Use **Spec Kit** with its **BDD extension**.
+
+#### Setup
+
+Choose one integration:
+
+```shell
+make speckit-install SPECKIT_AGENT=copilot
+```
+
+`claude` and `kiro-cli` are also supported. Confirm the BDD trust prompt with `y` when shown.
+
+Rerun with another `SPECKIT_AGENT` to switch; only one integration is active.
+
+Upgrade with the same agent:
+
+```shell
+make speckit-upgrade SPECKIT_AGENT=copilot
+```
+
+Commit or stash first. Do not delete `.specify`. Update release pins in [make/speckit.mk](make/speckit.mk), then review the generated diff.
+
+#### Workflow
+
+Run each command in the selected coding agent and review its output.
+
+Normal feature flow:
+
+1. `/speckit-constitution` — project principles; once.
+2. `/speckit-specify` — feature specification.
+3. `/speckit-bdd-scenarios` — Gherkin scenarios.
+4. `/speckit-bdd-scaffold` — failing step stubs.
+5. `/speckit-plan` — implementation plan.
+6. `/speckit-tasks` — ordered tasks.
+7. `/speckit-implement` — implement until tests pass.
+8. `/speckit-bdd-verify` — requirement coverage.
+9. `/speckit-converge` — find remaining work; repeat if needed.
+
+If BDD hooks run scenarios or scaffolding, do not repeat those steps.
+
+Optional quality gates:
+
+- `/speckit-clarify` after step 2 for underspecified behavior.
+- `/speckit-checklist` after step 5 for requirements review.
+- `/speckit-analyze` after step 6 for spec/plan/task consistency.
+
+Kiro uses dotted commands, for example `/speckit.specify`.
 
 ## Quality Checks
 
