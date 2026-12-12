@@ -27,15 +27,20 @@ container_ids="$(docker ps -aq)"
 volume_ids="$(docker volume ls -q)"
 [[ -z "$volume_ids" ]] || docker volume rm -f $volume_ids
 
-image_ids="$(docker image ls -aq | sort -u)"
+image_ids="$(
+  comm -23 \
+    <(docker image ls -aq | sort -u) \
+    <(
+      docker image ls -q \
+        --filter reference=postgres \
+        --filter reference=bytebase/dbhub \
+        --filter 'reference=paketobuildpacks/*' |
+        sort -u
+    )
+)"
 [[ -z "$image_ids" ]] || docker image rm -f $image_ids
 
 docker network prune -f
 docker builder prune -a -f
 docker buildx prune -a -f
-docker system prune -a --volumes -f
-
-docker ps -a
-docker volume ls
-docker network ls
-docker image ls -a
+docker system prune --volumes -f
