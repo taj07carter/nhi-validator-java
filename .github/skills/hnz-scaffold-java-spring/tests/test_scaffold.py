@@ -497,6 +497,39 @@ class ApplyTests(ScaffoldTestCase):
         self.assertFalse(template.exists())
         self.assertTrue(generated.is_file())
 
+    def test_apply_does_not_duplicate_source_when_rename_is_interrupted(
+        self,
+    ) -> None:
+        self.write_template_project()
+        template = (
+            self.root
+            / "src/main/java/nz/govt/healthnz/TemplateApplication.java"
+        )
+        generated = (
+            self.root
+            / "src/main/java/nz/govt/healthnz/hsaap/provider"
+            / "OrdersServiceApplication.java"
+        )
+        write_bytes = Path.write_bytes
+
+        def interrupt_source_render(path: Path, content: bytes) -> int:
+            if path.name == "OrdersServiceApplication.java":
+                raise OSError("simulated interruption")
+            return write_bytes(path, content)
+
+        with patch.object(Path, "write_bytes", interrupt_source_render):
+            result = self.apply()
+
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(template.exists())
+        self.assertTrue(generated.is_file())
+        self.report(self.apply())
+        self.assertFalse(template.exists())
+        self.assertIn(
+            "class OrdersServiceApplication",
+            generated.read_text(encoding="utf-8"),
+        )
+
     def test_apply_preserves_mode_when_renaming_a_file(self) -> None:
         self.write_manifest(
             {

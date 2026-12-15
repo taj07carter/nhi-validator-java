@@ -8,7 +8,6 @@ import html
 import json
 import os
 import re
-import shutil
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -407,18 +406,19 @@ def render_file(
                 ),
                 rendered,
             )
-            if count:
-                if count != 1:
-                    raise ScaffoldError(
-                        f"Java package placeholder occurs multiple times "
-                        f"in {relative.as_posix()}"
-                    )
-                target = Path(
-                    target.as_posix().replace(
-                        template.replace(".", "/"),
-                        replacement.replace(".", "/"),
-                    )
+            if count > 1:
+                raise ScaffoldError(
+                    f"Java package placeholder occurs multiple times "
+                    f"in {relative.as_posix()}"
                 )
+            template_path = template.replace(".", "/")
+            replacement_path = replacement.replace(".", "/")
+            target_path = f"/{target.as_posix()}/"
+            if f"/{replacement_path}/" not in target_path:
+                target = Path(
+                    target.as_posix().replace(template_path, replacement_path)
+                )
+            if count:
                 rendered = updated
         else:
             target = Path(target.as_posix().replace(template, replacement))
@@ -526,12 +526,10 @@ def write_plan(root: Path, plans: list[PlannedFile]) -> tuple[int, int]:
             plan.source.write_bytes(plan.content)
         else:
             plan.target.parent.mkdir(parents=True, exist_ok=True)
+            plan.source.replace(plan.target)
             plan.target.write_bytes(plan.content)
-            shutil.copymode(plan.source, plan.target)
             moved_sources.append(plan.source)
 
-    for source in moved_sources:
-        source.unlink()
     remove_empty_source_directories(root, moved_sources)
     return len(plans), len(moved_sources)
 
