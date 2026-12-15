@@ -11,13 +11,13 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.github.taj07carter</groupId>
-    <artifactId>nhi-validator-java</artifactId>
+    <groupId>nz.govt.healthnz</groupId>
+    <artifactId>template-service</artifactId>
     <version>1.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
-    <name>NHI Validator Java</name>
-    <description>A Java project demonstrating the implementation of an NHI validation service using SpecKit.</description>
+    <name>Template Project</name>
+    <description>Template project description.</description>
 
     <properties>
         <!-- Runtime and compiler -->

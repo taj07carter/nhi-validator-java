@@ -1,6 +1,6 @@
 spring:
   application:
-    name: nhi-validator
+    name: template-service
 
 management:
   endpoints:

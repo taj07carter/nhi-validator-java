@@ -84,7 +84,7 @@ src/test/java/<base-package>/
 - **Jakarta Bean Validation** for transport DTO and command validation.
 - **OpenAPI 3** with **springdoc-openapi** for the HTTP contract.
 - **MapStruct** for boundary mappings.
-- **PostgreSQL**, **Spring Data JPA + Hibernate**, and **HikariCP** for persistence.
+- **PostgreSQL**, **Spring Data JPA + Hibernate**, and **HikariCP** for slices that adopt persistence.
 - **Flyway** for database migrations.
 - **AWS SDK for Java 2.x** for AWS integrations.
 - Add **Spring Cloud AWS** only when the AWS SDK lacks a required Spring-managed listener or lifecycle capability. Keep it aligned with Spring Boot.
@@ -92,7 +92,7 @@ src/test/java/<base-package>/
 - **Micrometer + OpenTelemetry** for metrics, traces, and AWS propagation.
 - **JUnit 5**, **AssertJ**, and **Mockito** for tests.
 - **MockMvc** for HTTP tests.
-- **Testcontainers** with PostgreSQL and LocalStack for integration tests.
+- **Testcontainers** for supported persistence and cloud integration tests when those integrations are present.
 - **Maven** for dependency and build management.
 - **Spotless, Checkstyle, PMD, Error Prone, and SpotBugs** for code quality.
 - **Docker** with layered jars and a minimal runtime image.
