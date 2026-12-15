@@ -440,6 +440,30 @@ def validate_target(target: PurePosixPath) -> None:
         raise ScaffoldError(f"unsafe generated path: {target.as_posix()}")
 
 
+def is_application_class_move(
+    source: Path,
+    target: Path,
+    replacements: list[tuple[str, str, str]],
+) -> bool:
+    application_class = next(
+        (
+            (template, replacement)
+            for key, template, replacement in replacements
+            if key == "application_class_name"
+        ),
+        None,
+    )
+    if application_class is None:
+        return False
+    template, replacement = application_class
+    return (
+        source.suffix.lower() == ".java"
+        and target.suffix.lower() == ".java"
+        and source.name == f"{template}.java"
+        and target.name == f"{replacement}.java"
+    )
+
+
 def plan_changes(
     root: Path,
     replacements: list[tuple[str, str, str]],
@@ -459,9 +483,16 @@ def plan_changes(
         if target in targets:
             raise ScaffoldError(f"multiple files map to {target.relative_to(root)}")
         if target != source and target.exists():
-            raise ScaffoldError(
-                f"generated path already exists: {target.relative_to(root)}"
+            recoverable = (
+                is_application_class_move(source, target, replacements)
+                and target.is_file()
+                and not target.is_symlink()
+                and target.read_bytes() == rendered
             )
+            if not recoverable:
+                raise ScaffoldError(
+                    f"generated path already exists: {target.relative_to(root)}"
+                )
         targets.add(target)
         plans.append(PlannedFile(source, target, rendered))
     return plans

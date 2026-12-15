@@ -82,7 +82,8 @@ _speckit-bdd-install:
 			exit 2; \
 		fi; \
 	else \
-		specify extension add bdd --from "$(SPECKIT_BDD_SOURCE)"; \
+		printf '%s\n' y | specify extension add bdd \
+			--from "$(SPECKIT_BDD_SOURCE)"; \
 	fi
 	@specify extension info bdd --json | grep -Fq '"version": "$(SPECKIT_BDD_VERSION)"' || { \
 		echo "Expected Spec Kit BDD $(SPECKIT_BDD_VERSION), but version verification failed" >&2; \
@@ -93,10 +94,12 @@ _speckit-bdd-upgrade:
 	@if specify extension list --json 2>/dev/null | grep -Fq '"id": "bdd"'; then \
 		if ! specify extension info bdd --json 2>/dev/null | \
 			grep -Fq '"version": "$(SPECKIT_BDD_VERSION)"'; then \
-			specify extension add bdd --from "$(SPECKIT_BDD_SOURCE)" --force; \
+			printf '%s\n' y | specify extension add bdd \
+				--from "$(SPECKIT_BDD_SOURCE)" --force; \
 		fi; \
 	else \
-		specify extension add bdd --from "$(SPECKIT_BDD_SOURCE)"; \
+		printf '%s\n' y | specify extension add bdd \
+			--from "$(SPECKIT_BDD_SOURCE)"; \
 	fi
 
 _speckit-verify:

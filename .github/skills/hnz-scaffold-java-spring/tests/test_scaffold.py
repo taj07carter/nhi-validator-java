@@ -427,6 +427,12 @@ class ApplyTests(ScaffoldTestCase):
             / "src/main/java/nz/govt/healthnz/hsaap/provider"
             / "OrdersServiceApplication.java"
         )
+        self.assertFalse(
+            (
+                self.root
+                / "src/main/java/nz/govt/healthnz/TemplateApplication.java"
+            ).exists()
+        )
         self.assertIn(
             "package nz.govt.healthnz.hsaap.provider;",
             generated.read_text(encoding="utf-8"),
@@ -467,6 +473,29 @@ class ApplyTests(ScaffoldTestCase):
         )
         final_report = self.report(self.invoke("inspect"))
         self.assertEqual(final_report["template_value_count"], 0)
+
+    def test_apply_completes_interrupted_application_class_rename(self) -> None:
+        self.write_template_project()
+        template = (
+            self.root
+            / "src/main/java/nz/govt/healthnz/TemplateApplication.java"
+        )
+        generated = (
+            self.root
+            / "src/main/java/nz/govt/healthnz/hsaap/provider"
+            / "OrdersServiceApplication.java"
+        )
+        generated.parent.mkdir(parents=True)
+        generated.write_text(
+            "package nz.govt.healthnz.hsaap.provider;\n\n"
+            "class OrdersServiceApplication {}\n",
+            encoding="utf-8",
+        )
+
+        self.report(self.apply())
+
+        self.assertFalse(template.exists())
+        self.assertTrue(generated.is_file())
 
     def test_apply_preserves_mode_when_renaming_a_file(self) -> None:
         self.write_manifest(
