@@ -1,5 +1,14 @@
 * text=auto eol=lf
 
+# Executable scripts and Make files require LF on every platform.
+*.sh text eol=lf
+Makefile text eol=lf
+*.mk text eol=lf
+mvnw text eol=lf
+
+# Windows command files require CRLF.
 *.bat text eol=crlf
 *.cmd text eol=crlf
-mvnw text eol=lf
+
+# PowerShell scripts use BOM-prefixed UTF-8 and CRLF for Windows PowerShell 5.1 compatibility.
+*.ps1 text eol=crlf

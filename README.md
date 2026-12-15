@@ -7,7 +7,7 @@ Template project description.
 Required tools:
 
 - Git client
-- Java 25 (SDKMAN! recommended)
+- Java 25
 - Make
 - Docker
 - Python 3.8+
@@ -133,7 +133,7 @@ Run with `make validate` locally or in CI/CD. This runs:
 
 - **Spotless + google-java-format:** deterministic Java formatting.
 - **EditorConfig:** cross-platform file and editor conventions.
-- **Checkstyle:** organization and source-structure policy.
+- **Checkstyle:** Google Java Style and source-structure policy.
 - **PMD:** source-level correctness, concurrency, performance, and security checks.
 - **Error Prone:** compiler-time bug detection.
 - **Maven Enforcer:** runtime, dependency, plugin-version, repository, bytecode, and banned-artifact policies.
@@ -158,7 +158,7 @@ Run these commands explicitly when dependency maintenance or additional security
 
 ### Quality Rule References
 
-- [Checkstyle documentation](https://checkstyle.org/checks.html) — [project rules](config/checkstyle/checkstyle.xml)
+- [Checkstyle documentation](https://checkstyle.org/checks.html) — [Google Java Style rules](config/checkstyle/google_checks.xml) and [project suppressions](config/checkstyle/suppressions.xml)
 - [PMD Java rules](https://docs.pmd-code.org/latest/pmd_rules_java.html) — [project ruleset](config/pmd/ruleset.xml)
 
 ## CI/CD Security
