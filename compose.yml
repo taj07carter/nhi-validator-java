@@ -1,4 +1,4 @@
-name: nhi-validator
+name: template-service
 
 services:
   postgres:
@@ -46,7 +46,7 @@ services:
   app:
     profiles:
       - app
-    image: nhi-validator-java:local
+    image: template-service:local
     pull_policy: never
     ports:
       - "127.0.0.1:${APP_PORT:?run make local-app-up first}:8080"

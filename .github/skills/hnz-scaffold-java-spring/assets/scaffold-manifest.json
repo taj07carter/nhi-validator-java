@@ -1,0 +1,9 @@
+{
+  "application_class_name": "TemplateApplication",
+  "java_base_package": "nz.govt.healthnz",
+  "maven_artifact_id": "template-service",
+  "maven_group_id": "nz.govt.healthnz",
+  "postgres_database_name": "template_database",
+  "project_description": "Template project description.",
+  "project_name": "Template Project"
+}

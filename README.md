@@ -1,6 +1,6 @@
-# NHI Validator
+# Template Project
 
-A service for validating New Zealand National Health Index identifiers.
+Template project description.
 
 ## Prerequisites
 
@@ -10,8 +10,8 @@ Required tools:
 - Java 25 (SDKMAN! recommended)
 - Make
 - Docker
-- Python 3.11+ (Spec Kit)
-- uv (Spec Kit)
+- Python 3.8+
+- uv
 
 Maven uses `./mvnw`; PostgreSQL runs in Docker.
 
@@ -77,7 +77,7 @@ Use **trunk-based development**.
 
 ### Spec-Driven Development
 
-Use **Spec Kit** with its **BDD extension**.
+To enable spec-driven development, install **Spec Kit** with its **BDD extension**.
 
 #### Setup
 
@@ -163,7 +163,7 @@ Run these commands explicitly when dependency maintenance or additional security
 
 ## CI/CD Security
 
-Platform-owned security controls are injected into CI/CD through GitLab policies:
+Configure platform-owned security controls in the chosen CI/CD platform:
 
 - Dependency Scanning
 - CycloneDX SBOM
