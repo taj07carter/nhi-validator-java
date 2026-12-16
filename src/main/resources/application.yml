@@ -1,6 +1,47 @@
 spring:
   application:
     name: template-service
+  config:
+    import: optional:configtree:/run/secrets/
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD:${database-password}}
+    hikari:
+      maximum-pool-size: ${DATABASE_MAX_POOL_SIZE:10}
+      minimum-idle: ${DATABASE_MIN_IDLE:2}
+      connection-timeout: ${DATABASE_CONNECTION_TIMEOUT_MS:10000}
+      validation-timeout: ${DATABASE_VALIDATION_TIMEOUT_MS:5000}
+      idle-timeout: ${DATABASE_IDLE_TIMEOUT_MS:600000}
+      max-lifetime: ${DATABASE_MAX_LIFETIME_MS:1800000}
+      keepalive-time: ${DATABASE_KEEPALIVE_TIME_MS:300000}
+      data-source-properties:
+        connectTimeout: ${DATABASE_CONNECT_TIMEOUT_SECONDS:10}
+        socketTimeout: ${DATABASE_SOCKET_TIMEOUT_SECONDS:30}
+        tcpKeepAlive: true
+        ApplicationName: ${spring.application.name}
+        sslmode: ${DATABASE_SSL_MODE}
+  flyway:
+    enabled: true
+    validate-on-migrate: true
+    validate-migration-naming: true
+    clean-disabled: true
+    baseline-on-migrate: false
+    out-of-order: false
+    connect-retries: ${DATABASE_CONNECT_RETRIES:6}
+    connect-retries-interval: 5s
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: ${DATABASE_BATCH_SIZE:50}
+          time_zone: UTC
+        order_inserts: true
+        order_updates: true
   main:
     banner-mode: off
     log-startup-info: false
@@ -14,6 +55,11 @@ management:
     health:
       probes:
         enabled: true
+      group:
+        readiness:
+          include:
+            - readinessState
+            - db
 
 server:
   shutdown: graceful
@@ -21,6 +67,8 @@ server:
 logging:
   level:
     root: ${LOG_LEVEL:INFO}
+    org.hibernate.SQL: ${DATABASE_SQL_LOG_LEVEL:OFF}
+    org.hibernate.orm.jdbc.bind: OFF
   structured:
     format:
       console: ecs

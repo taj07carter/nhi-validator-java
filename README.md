@@ -40,23 +40,99 @@ make help
 
 ## Development Workflows
 
-Run the application on the host without Docker:
+Start PostgreSQL, then run the application on the host:
 
 ```shell
+make local-db-up
 make run
 ```
+
+`make run` sources the non-secret values from `.env` and reads the generated password from
+`.secrets/postgres-password`. It does not write the password into an environment file.
 
 ### Local Containers
 
 Container workflows:
 
 - `make local-db-up` / `make local-db-down`: Postgres only
-- `make local-app-up` / `make local-app-down`: application only
+- `make local-app-up` / `make local-app-down`: application only; Postgres must already be running
 - `make local-stack-up` / `make local-stack-down`: application and Postgres
 
 Container commands copy `.env.example` to `.env` without overwriting it. PostgreSQL credentials are stored in `.env` and `.secrets/postgres-password`.
 
 The configured PostgreSQL MCP server starts on demand and connects through Compose.
+
+### Database Configuration
+
+The application fails before completing startup if a required database setting is missing or
+invalid. It does not provide production defaults for the endpoint, credentials, or TLS mode.
+
+Production deployments must provide:
+
+| Setting | Required value |
+| --- | --- |
+| `DATABASE_URL` | A `jdbc:postgresql://host/database` URL without embedded credentials |
+| `DATABASE_USERNAME` | The runtime database username |
+| `DATABASE_PASSWORD` | The secret-injected runtime password |
+| `DATABASE_SSL_MODE` | `verify-full` for production |
+
+The password may instead be mounted at `/run/secrets/database-password`; Spring Boot imports that
+file without logging or copying its contents. Deployment configuration must reference a secrets
+manager or mounted secret and must not contain the plaintext password.
+
+If the database uses a private CA, configure the PostgreSQL JDBC driver to trust that CA through
+the runtime trust store or an appropriate `sslrootcert` URL parameter. Do not weaken the
+production TLS mode to make certificate configuration pass.
+
+Pool and connection timing settings have safe base defaults and may be overridden:
+
+| Setting | Base default |
+| --- | ---: |
+| `DATABASE_MAX_POOL_SIZE` | `10` |
+| `DATABASE_MIN_IDLE` | `2` |
+| `DATABASE_CONNECTION_TIMEOUT_MS` | `10000` |
+| `DATABASE_VALIDATION_TIMEOUT_MS` | `5000` |
+| `DATABASE_IDLE_TIMEOUT_MS` | `600000` |
+| `DATABASE_MAX_LIFETIME_MS` | `1800000` |
+| `DATABASE_KEEPALIVE_TIME_MS` | `300000` |
+| `DATABASE_CONNECT_TIMEOUT_SECONDS` | `10` |
+| `DATABASE_SOCKET_TIMEOUT_SECONDS` | `30` |
+| `DATABASE_CONNECT_RETRIES` | `6` |
+| `DATABASE_BATCH_SIZE` | `50` |
+
+Set pool and timeout values explicitly in every production deployment. Size `maximum-pool-size`
+per application replica so that:
+
+```text
+maximum pool size x application replicas < database connection limit - reserved connections
+```
+
+Keep `minimum-idle` no greater than `maximum-pool-size`, and account for migration, monitoring,
+administration, and deployment overlap connections. Readiness includes the database health
+indicator, so a connection failure prevents the application from becoming ready.
+
+The local `.env.example` uses `DATABASE_SSL_MODE=disable` because the bundled PostgreSQL container
+is only exposed on the loopback interface. This value is for local development, not production.
+`DATABASE_SQL_LOG_LEVEL` is `OFF` by default; SQL parameter logging remains disabled.
+
+The Testcontainers suite runs the same pinned PostgreSQL 19 image as Compose. The
+Spring-Boot-managed Flyway version currently reports that PostgreSQL 19 is newer than its latest
+verified PostgreSQL major, so keep this pairing under explicit compatibility testing when either
+side is upgraded.
+
+### Database Migrations
+
+Flyway runs during application startup and validates the database before Hibernate starts.
+Schema creation and mutation are owned by versioned migrations in
+[`src/main/resources/db/migration`](src/main/resources/db/migration), not by Hibernate:
+
+- `ddl-auto` is `validate`
+- destructive Flyway clean operations are disabled
+- out-of-order migrations and baseline-on-migrate are disabled
+- invalid or failed migrations prevent startup
+
+Each persistence capability owns its migration and models. Do not put schema changes in ad hoc
+scripts or enable Hibernate automatic schema synchronisation.
 
 ### Container Images
 

@@ -17,8 +17,13 @@ COMPOSE := docker compose
 # Dependency maintenance commands
 .PHONY: security-scan dependency-update-report dependency-update
 
-run: ## Run the application on the host
-	$(MVNW) spring-boot:run
+run: _local-db-setup ## Run the application on the host
+	@. ./.env; \
+		export DATABASE_URL="$${DATABASE_URL:-jdbc:postgresql://127.0.0.1:$${POSTGRES_PORT}/$${POSTGRES_DB}}"; \
+		export DATABASE_USERNAME="$${DATABASE_USERNAME:-$${POSTGRES_USER}}"; \
+		export DATABASE_SSL_MODE="$${DATABASE_SSL_MODE:-disable}"; \
+		export DATABASE_PASSWORD="$$(cat .secrets/postgres-password)"; \
+		$(MVNW) spring-boot:run
 
 _local-env-setup:
 	@if [ ! -f .env ]; then cp .env.example .env; fi
@@ -41,7 +46,7 @@ _local-db-mcp-down:
 local-db-down: _local-db-mcp-down ## Stop and remove Postgres and MCP
 	$(COMPOSE) --profile db rm -sf postgres
 
-local-app-up: _local-env-setup local-image-build ## Build and start the application
+local-app-up: _local-db-setup local-image-build ## Build and start the application
 	$(COMPOSE) --profile app up -d app
 	$(MAKE) --no-print-directory _local-app-wait
 

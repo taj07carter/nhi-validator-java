@@ -48,10 +48,18 @@ services:
       - app
     image: template-service:local
     pull_policy: never
+    env_file:
+      - .env
     environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?run make local-app-up first}
+      DATABASE_USERNAME: ${POSTGRES_USER:?run make local-app-up first}
+      DATABASE_SSL_MODE: disable
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
       - "127.0.0.1:${APP_PORT:?run make local-app-up first}:8080"
+    secrets:
+      - source: postgres-password
+        target: database-password
 
 volumes:
   postgres-data:
