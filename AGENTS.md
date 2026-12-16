@@ -88,7 +88,7 @@ src/test/java/<base-package>/
 - **Flyway** for database migrations.
 - **AWS SDK for Java 2.x** for AWS integrations.
 - Add **Spring Cloud AWS** only when the AWS SDK lacks a required Spring-managed listener or lifecycle capability. Keep it aligned with Spring Boot.
-- **SLF4J + Logback** for structured logging.
+- **SLF4J 2 fluent API** with **Logback** for structured logging.
 - **Micrometer + OpenTelemetry** for metrics, traces, and AWS propagation.
 - **JUnit 5**, **AssertJ**, and **Mockito** for tests.
 - **MockMvc** for HTTP tests.

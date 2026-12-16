@@ -48,6 +48,8 @@ services:
       - app
     image: template-service:local
     pull_policy: never
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     ports:
       - "127.0.0.1:${APP_PORT:?run make local-app-up first}:8080"
 

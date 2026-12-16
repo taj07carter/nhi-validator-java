@@ -1,6 +1,9 @@
 spring:
   application:
     name: template-service
+  main:
+    banner-mode: off
+    log-startup-info: false
 
 management:
   endpoints:
@@ -14,3 +17,10 @@ management:
 
 server:
   shutdown: graceful
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+  structured:
+    format:
+      console: ecs
