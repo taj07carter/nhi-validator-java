@@ -4,13 +4,13 @@ Template project description.
 
 ## Prerequisites
 
-Required tools:
+To initialise and work on the project locally, you need:
 
-- Git client
-- Java 25
-- Make
-- Docker
-- Python 3.8+
+- Git
+- JDK 25
+- GNU Make
+- Docker with Docker Compose v2
+- Python 3.10+
 - uv
 
 Maven uses `./mvnw`; PostgreSQL runs in Docker.
@@ -23,7 +23,16 @@ Maven uses `./mvnw`; PostgreSQL runs in Docker.
 
 ## Getting Started
 
-List the available project commands:
+### Initial Setup
+
+For a newly created repository, complete these steps once:
+
+1. **Strongly recommended:** follow the [DAP Agentic Toolkit instructions](https://github.com/healthnz/dap-agentic-toolkit) to add the marketplace and install the `hnz-common` plugin.
+2. **Required:** from the repository root, ask your coding agent to use `hnz-scaffold-java-spring` to initialise the project identity.
+
+### Available Commands
+
+View all available project commands:
 
 ```shell
 make help
